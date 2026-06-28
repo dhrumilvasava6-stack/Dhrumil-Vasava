@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+ 
+  :root{
+    --bg:#12161B;
+    --surface:#1B2228;
+    --surface-raised:#232C33;
+    --steel:#4A5A66;
+    --brass:#C9A227;
+    --brass-bright:#E8C547;
+    --text-primary:#EDEEF0;
+    --text-muted:#8A95A1;
+    --rust:#D9534F;
+    --amber:#D98F2B;
+    --azure:#5C8AC9;
+    --green:#4FA876;
+  }
+ 
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--text-primary);
+    font-family:'IBM Plex Sans',sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:48px 20px;
+    position:relative;
+    overflow-x:hidden;
+  }
+ 
+  .ambient{
+    position:fixed;
+    top:50%;left:50%;
+    width:900px;height:900px;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(201,162,39,0.10), transparent 60%);
+    filter:blur(10px);
+    pointer-events:none;
+    animation:drift 18s ease-in-out infinite;
+    z-index:0;
+  }
+  @keyframes drift{
+    0%,100%{ transform:translate(-52%,-48%) scale(1); }
+    50%{ transform:translate(-48%,-52%) scale(1.08); }
+  }
+ 
+  .stage{ position:relative; z-index:1; width:100%; max-width:480px; }
+ 
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:3px;
+    color:var(--brass);
+    text-align:center;
+    margin:0 0 6px;
+    text-transform:uppercase;
+  }
+ 
+  h1{
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    font-size:42px;
+    letter-spacing:4px;
+    text-align:center;
+    margin:0 0 8px;
+    color:var(--text-primary);
+  }
+ 
+  .tagline{
+    text-align:center;
+    color:var(--text-muted);
+    font-size:14px;
+    margin:0 0 32px;
+    line-height:1.5;
+  }
+ 
+  .panel{
+    position:relative;
+    background:var(--surface);
+    border:1px solid #2C3640;
+    border-radius:14px;
+    padding:32px 28px 28px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.03);
+    transition:box-shadow .4s ease, border-color .4s ease;
+  }
+  .panel.glow{
+    border-color:rgba(79,168,118,0.6);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(79,168,118,0.25), 0 0 40px -4px rgba(79,168,118,0.45);
+  }
+ 
+  .rivet{
+    position:absolute;
+    width:7px;height:7px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, var(--brass-bright), var(--brass) 60%, #7a5e15 100%);
+    box-shadow:0 1px 2px rgba(0,0,0,0.5);
+  }
+  .rivet.tl{ top:14px; left:14px; }
+  .rivet.tr{ top:14px; right:14px; }
+  .rivet.bl{ bottom:14px; left:14px; }
+  .rivet.br{ bottom:14px; right:14px; }
+ 
+  label.field-label{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    color:var(--text-muted);
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+ 
+  .input-row{
+    display:flex;
+    align-items:center;
+    background:var(--surface-raised);
+    border:1px solid #2C3640;
+    border-radius:8px;
+    padding:0 6px 0 14px;
+    transition:border-color .25s, box-shadow .25s;
+  }
+  .input-row:focus-within{
+    border-color:var(--brass);
+    box-shadow:0 0 0 3px rgba(201,162,39,0.15);
+  }
+ 
+  #pwInput{
+    flex:1;
+    min-width:0;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:var(--text-primary);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:16px;
+    letter-spacing:1.5px;
+    padding:14px 4px;
+  }
+  #pwInput::placeholder{ color:#566270; letter-spacing:0.5px; }
+ 
+  .icon-btn{
+    background:transparent;
+    border:none;
+    cursor:pointer;
+    color:var(--text-muted);
+    padding:8px;
+    display:flex;
+    align-items:center;
+    border-radius:6px;
+    transition:color .2s, background .2s, transform .15s;
+  }
+  .icon-btn:hover{ color:var(--brass-bright); background:rgba(255,255,255,0.04); }
+  .icon-btn:active{ transform:scale(0.9); }
+  .icon-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+ 
+  .row-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:10px;
+    margin-bottom:30px;
+    min-height:16px;
+  }
+ 
+  .generate-link{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--azure);
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:0;
+    text-decoration:underline;
+    text-decoration-color:transparent;
+    transition:text-decoration-color .2s;
+  }
+  .generate-link:hover{ text-decoration-color:var(--azure); }
+  .generate-link:focus-visible{ outline:2px solid var(--azure); outline-offset:3px; border-radius:2px; }
+ 
+  .copy-feedback{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--green);
+    opacity:0;
+    transition:opacity .2s;
+  }
+  .copy-feedback.show{ opacity:1; }
+ 
+  /* ---- tumbler signature ---- */
+  .lock-cluster{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    margin-bottom:18px;
+  }
+ 
+  .tumblers{
+    display:flex;
+    gap:8px;
+  }
+  .tumbler{
+    position:relative;
+    width:14px;
+    height:64px;
+    background:#161B20;
+    border:1px solid #2C3640;
+    border-radius:5px;
+    overflow:hidden;
+  }
+  .tumbler::after{
+    content:'';
+    position:absolute;
+    left:0; right:0; top:34%;
+    height:0;
+    border-top:1px dashed #3A4750;
+  }
+  .tumbler .pin{
+    position:absolute;
+    left:2px; right:2px; bottom:2px;
+    height:26%;
+    border-radius:3px;
+    background:var(--steel);
+    transition:height .5s cubic-bezier(.34,1.56,.64,1), background .35s ease, box-shadow .35s ease;
+  }
+  .tumbler:nth-child(1) .pin{ transition-delay:0s; }
+  .tumbler:nth-child(2) .pin{ transition-delay:.05s; }
+  .tumbler:nth-child(3) .pin{ transition-delay:.1s; }
+  .tumbler:nth-child(4) .pin{ transition-delay:.15s; }
+  .tumbler:nth-child(5) .pin{ transition-delay:.2s; }
+  .tumbler.set .pin{
+    height:96%;
+    background:linear-gradient(180deg, var(--brass-bright), var(--brass));
+    box-shadow:0 0 8px rgba(201,162,39,0.55);
+  }
+ 
+  .lock-wrap{ width:40px; height:40px; flex-shrink:0; }
+  .lock-wrap svg{ width:100%; height:100%; overflow:visible; }
+  .lock-shackle{
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: translateY(-3px) rotate(-8deg);
+    transition: transform .55s cubic-bezier(.34,1.56,.64,1);
+  }
+  .lock-wrap.locked .lock-shackle{
+    transform: translateY(0) rotate(0deg);
+  }
+  .lock-body{ fill:var(--surface-raised); stroke:#3A4750; stroke-width:1.5; }
+  .lock-wrap.locked .lock-body{ stroke:var(--green); }
+  .lock-keyhole{ fill:#3A4750; transition:fill .3s; }
+  .lock-wrap.locked .lock-keyhole{ fill:var(--green); }
+ 
+  .tier-zone{ text-align:center; margin-bottom:6px; min-height:54px; }
+  .tier-name{
+    font-family:'Oswald',sans-serif;
+    font-weight:600;
+    font-size:24px;
+    letter-spacing:3px;
+    color:var(--text-muted);
+    transition:color .3s ease;
+    display:inline-block;
+  }
+  .tier-name.pop{ animation:pop .35s ease; }
+  @keyframes pop{
+    0%{ transform:scale(0.85); opacity:0.5; }
+    60%{ transform:scale(1.05); }
+    100%{ transform:scale(1); opacity:1; }
+  }
+  .tier-score{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--text-muted);
+    margin-top:2px;
+    letter-spacing:1px;
+  }
+ 
+  .suggestion{
+    text-align:center;
+    font-size:13px;
+    color:var(--text-muted);
+    min-height:18px;
+    margin-bottom:26px;
+    transition:opacity .25s ease;
+    line-height:1.5;
+  }
+ 
+  .divider{ height:1px; background:#262F38; margin-bottom:22px; }
+ 
+  .checklist{
+    list-style:none;
+    margin:0 0 24px;
+    padding:0;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px 16px;
+  }
+  .check-item{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:13px;
+    color:var(--text-muted);
+    transition:color .25s ease;
+  }
+  .check-item.met{ color:var(--text-primary); }
+  .check-icon{
+    width:18px; height:18px;
+    flex-shrink:0;
+    border-radius:50%;
+    background:#222B32;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px;
+    color:#566270;
+    transform:scale(0.85);
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1), background .25s, color .25s;
+  }
+  .check-item.met .check-icon{
+    background:rgba(79,168,118,0.18);
+    color:var(--green);
+    transform:scale(1);
+  }
+ 
+  .crack-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    background:var(--surface-raised);
+    border:1px solid #2C3640;
+    border-radius:8px;
+    padding:14px 16px;
+  }
+  .crack-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:1.5px;
+    color:var(--text-muted);
+    text-transform:uppercase;
+  }
+  .crack-value{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:15px;
+    color:var(--brass-bright);
+    font-weight:600;
+    text-align:right;
+    transition:color .2s;
+  }
+  .crack-value.flash{ animation:flash .5s ease; }
+  @keyframes flash{
+    0%{ opacity:0.3; transform:translateY(2px); }
+    100%{ opacity:1; transform:translateY(0); }
+  }
+ 
+  .sparkle{
+    position:absolute;
+    width:5px;height:5px;
+    border-radius:50%;
+    background:var(--brass-bright);
+    box-shadow:0 0 6px var(--brass-bright);
+    pointer-events:none;
+    animation:sparkleBurst 900ms ease-out forwards;
+  }
+  @keyframes sparkleBurst{
+    0%{ opacity:1; transform:translate(0,0) scale(1); }
+    100%{ opacity:0; transform:translate(var(--dx), var(--dy)) scale(0.2); }
+  }
+ 
+  @media (prefers-reduced-motion: reduce){
+    .ambient{ animation:none; }
+    .tumbler .pin, .lock-shackle, .check-icon, .tier-name.pop, .crack-value.flash{
+      transition-duration:0.01ms !important;
+      animation:none !important;
+    }
+    .sparkle{ display:none; }
+  }
+ 
+  @media (max-width:420px){
+    h1{ font-size:32px; letter-spacing:2px; }
+    .panel{ padding:24px 18px 20px; }
+    .checklist{ grid-template-columns:1fr; }
+    .tumblers{ gap:6px; }
+    .tumbler{ width:12px; }
+  }
+</style>
+</head>
+<body>
+ 
+<div class="ambient" aria-hidden="true"></div>
+ 
+<div class="stage">
+  <p class="eyebrow"></p>
+  <h1>Password Checker</h1>
+  <p class="tagline">Test your combination before someone else tries it for you.</p>
+ 
+  <div class="panel" id="panel">
+    <span class="rivet tl" aria-hidden="true"></span>
+    <span class="rivet tr" aria-hidden="true"></span>
+    <span class="rivet bl" aria-hidden="true"></span>
+    <span class="rivet br" aria-hidden="true"></span>
+ 
+    <label class="field-label" for="pwInput">Enter combination</label>
+    <div class="input-row">
+      <input type="password" id="pwInput" placeholder="Type a password to test it" autocomplete="off" spellcheck="false" />
+      <button class="icon-btn" id="copyBtn" type="button" aria-label="Copy password">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+      <button class="icon-btn" id="eyeBtn" type="button" aria-label="Show password">
+        <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      </button>
+    </div>
+    <div class="row-actions">
+      <button class="generate-link" id="genBtn" type="button">Generate a strong password instead</button>
+      <span class="copy-feedback" id="copyFeedback">Copied</span>
+    </div>
+ 
+    <div class="lock-cluster">
+      <div class="tumblers" id="tumblers">
+        <div class="tumbler"><div class="pin"></div></div>
+        <div class="tumbler"><div class="pin"></div></div>
+        <div class="tumbler"><div class="pin"></div></div>
+        <div class="tumbler"><div class="pin"></div></div>
+        <div class="tumbler"><div class="pin"></div></div>
+      </div>
+      <div class="lock-wrap" id="lockWrap" aria-hidden="true">
+        <svg viewBox="0 0 40 40">
+          <path class="lock-shackle" d="M13 17V12a7 7 0 0 1 14 0v5" fill="none" stroke="#3A4750" stroke-width="3" stroke-linecap="round"></path>
+          <rect class="lock-body" x="9" y="16" width="22" height="18" rx="3"></rect>
+          <circle class="lock-keyhole" cx="20" cy="23" r="2.6"></circle>
+          <path class="lock-keyhole" d="M19 25h2l1 5h-4z"></path>
+        </svg>
+      </div>
+    </div>
+ 
+    <div class="tier-zone">
+      <span class="tier-name" id="tierName">—</span>
+      <span class="tier-score" id="tierScore">Start typing to begin</span>
+    </div>
+ 
+    <p class="suggestion" id="suggestion"></p>
+ 
+    <div class="divider"></div>
+ 
+    <ul class="checklist" id="checklist">
+      <li class="check-item" data-key="length"><span class="check-icon">·</span>12+ characters</li>
+      <li class="check-item" data-key="upper"><span class="check-icon">·</span>Uppercase letter</li>
+      <li class="check-item" data-key="lower"><span class="check-icon">·</span>Lowercase letter</li>
+      <li class="check-item" data-key="digit"><span class="check-icon">·</span>Number</li>
+      <li class="check-item" data-key="symbol"><span class="check-icon">·</span>Symbol</li>
+      <li class="check-item" data-key="patterns"><span class="check-icon">·</span>No common patterns</li>
+    </ul>
+ 
+    <div class="crack-row">
+      <span class="crack-label">Est. time to crack</span>
+      <span class="crack-value" id="crackValue">—</span>
+    </div>
+  </div>
+</div>
+ 
+<script>
+(function(){
+  const COMMON_PASSWORDS = ["123456","123456789","qwerty","password","12345","12345678","111111","123123",
+    "1234567890","1234567","qwerty123","000000","1q2w3e4r","iloveyou","1234","abc123","654321","555555",
+    "letmein","monkey","dragon","football","baseball","welcome","admin","login","master","sunshine",
+    "princess","shadow","superman","trustno1","passw0rd","p@ssw0rd","qwertyuiop","zaq12wsx","123321",
+    "qazwsx","asdfgh","123abc","000000000","qwerty1"];
+ 
+  const COMMON_WORDS = ["password","letmein","dragon","monkey","football","baseball","welcome","admin",
+    "login","master","sunshine","princess","shadow","superman","trustno1","qwerty","iloveyou"];
+ 
+  const KEY_ROWS = ["qwertyuiop","asdfghjkl","zxcvbnm","1234567890"];
+ 
+  function hasSequential(pw){
+    const s = pw.toLowerCase();
+    for(let i=0;i<s.length-2;i++){
+      const a=s.charCodeAt(i), b=s.charCodeAt(i+1), c=s.charCodeAt(i+2);
+      if((b-a===1 && c-b===1) || (a-b===1 && b-c===1)) return true;
+    }
+    return false;
+  }
+  function hasRepeatedChar(pw){ return /(.)\1\1/.test(pw); }
+  function hasKeyboardPattern(pw){
+    const s = pw.toLowerCase();
+    for(const row of KEY_ROWS){
+      for(let i=0;i<=row.length-4;i++){
+        const seg = row.slice(i,i+4);
+        if(s.includes(seg) || s.includes(seg.split('').reverse().join(''))) return true;
+      }
+    }
+    return false;
+  }
+  function containsCommonWord(pw){
+    const s = pw.toLowerCase();
+    return COMMON_WORDS.some(w => s.includes(w));
+  }
+  function isCommonPassword(pw){ return COMMON_PASSWORDS.includes(pw.toLowerCase()); }
+ 
+  function analyze(pw){
+    const length = pw.length;
+    const hasLower = /[a-z]/.test(pw);
+    const hasUpper = /[A-Z]/.test(pw);
+    const hasDigit = /[0-9]/.test(pw);
+    const hasSymbol = /[^a-zA-Z0-9]/.test(pw);
+    const charsetSize = (hasLower?26:0)+(hasUpper?26:0)+(hasDigit?10:0)+(hasSymbol?32:0) || 1;
+ 
+    const patterns = [];
+    if(hasSequential(pw)) patterns.push('sequential run');
+    if(hasRepeatedChar(pw)) patterns.push('repeated character');
+    if(hasKeyboardPattern(pw)) patterns.push('keyboard pattern');
+    if(containsCommonWord(pw)) patterns.push('common word');
+ 
+    let score = 0;
+    if(length > 0){
+      const entropy = length * Math.log2(charsetSize);
+      score = Math.min(100, (entropy/70)*100);
+      patterns.forEach(()=>{ score *= 0.8; });
+      if(length < 8) score = Math.min(score, 30);
+      if(isCommonPassword(pw)) score = Math.min(score, 4);
+      score = Math.max(0, Math.round(score));
+    }
+ 
+    return { length, hasLower, hasUpper, hasDigit, hasSymbol, charsetSize, patterns, score,
+      noPatterns: patterns.length===0 && !isCommonPassword(pw) };
+  }
+ 
+  function tierFor(score, length){
+    if(length===0) return { name:'—', tumblers:0 };
+    if(score<20) return { name:'WEAK', tumblers:1, color:'var(--rust)' };
+    if(score<40) return { name:'FAIR', tumblers:2, color:'var(--amber)' };
+    if(score<65) return { name:'GOOD', tumblers:3, color:'var(--brass)' };
+    if(score<85) return { name:'STRONG', tumblers:4, color:'var(--azure)' };
+    return { name:'FORTRESS', tumblers:5, color:'var(--green)' };
+  }
+ 
+  function formatCrackTime(length, charsetSize){
+    if(length===0) return '—';
+    const log10Guesses = length * Math.log10(charsetSize);
+    const log10Seconds = log10Guesses - 10; // ~1e10 guesses/sec offline attack
+    if(log10Seconds < 0) return 'instantly';
+    const seconds = Math.pow(10, log10Seconds);
+    const minute=60, hour=3600, day=86400, month=2629800, year=31557600;
+    if(seconds < minute) return Math.round(seconds)+' sec'+(Math.round(seconds)===1?'':'s');
+    if(seconds < hour){ const v=Math.round(seconds/minute); return v+' minute'+(v===1?'':'s'); }
+    if(seconds < day){ const v=Math.round(seconds/hour); return v+' hour'+(v===1?'':'s'); }
+    if(seconds < month){ const v=Math.round(seconds/day); return v+' day'+(v===1?'':'s'); }
+    if(seconds < year){ const v=Math.round(seconds/month); return v+' month'+(v===1?'':'s'); }
+    const years = seconds/year;
+    if(years < 1000) return Math.round(years)+' years';
+    if(years < 1e6) return Math.round(years/1e3)+' thousand years';
+    if(years < 1e9) return Math.round(years/1e6)+' million years';
+    if(years < 1e12) return Math.round(years/1e9)+' billion years';
+    if(years < 1e15) return Math.round(years/1e12)+' trillion years';
+    return 'longer than the universe has existed';
+  }
+ 
+  function getSuggestion(a, tierName){
+    if(a.length===0) return 'Start typing to test your password.';
+    if(isCommonPassword(currentValue())) return 'This is one of the most-leaked passwords on record — replace it.';
+    if(tierName==='FORTRESS') return 'Vault-grade. There is nothing meaningful left to add.';
+    if(a.length < 12) return 'Try: lengthen it to at least 12 characters.';
+    if(!a.hasUpper) return 'Try: add an uppercase letter.';
+    if(!a.hasLower) return 'Try: add a lowercase letter.';
+    if(!a.hasDigit) return 'Try: add a number.';
+    if(!a.hasSymbol) return 'Try: add a symbol.';
+    if(a.patterns.length) return 'Try: avoid predictable patterns or dictionary words.';
+    return 'Solid combination — a little more length seals it shut.';
+  }
+ 
+  function generateStrongPassword(){
+    const lower='abcdefghijkmnpqrstuvwxyz';
+    const upper='ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const digits='23456789';
+    const symbols='!@#$%^&*()-_=+[]{}?';
+    const all=lower+upper+digits+symbols;
+    const arr=new Uint32Array(18);
+    crypto.getRandomValues(arr);
+    let pw='';
+    for(let i=0;i<18;i++){ pw += all[arr[i] % all.length]; }
+    return pw;
+  }
+ 
+  // ---- DOM wiring ----
+  const input = document.getElementById('pwInput');
+  const eyeBtn = document.getElementById('eyeBtn');
+  const eyeIcon = document.getElementById('eyeIcon');
+  const copyBtn = document.getElementById('copyBtn');
+  const copyFeedback = document.getElementById('copyFeedback');
+  const genBtn = document.getElementById('genBtn');
+  const panel = document.getElementById('panel');
+  const tumblerEls = Array.from(document.querySelectorAll('.tumbler'));
+  const lockWrap = document.getElementById('lockWrap');
+  const tierName = document.getElementById('tierName');
+  const tierScore = document.getElementById('tierScore');
+  const suggestion = document.getElementById('suggestion');
+  const crackValue = document.getElementById('crackValue');
+  const checkItems = Array.from(document.querySelectorAll('.check-item'));
+ 
+  function currentValue(){ return input.value; }
+ 
+  let prevTierName = '—';
+  let glowTimeout = null;
+ 
+  function spawnSparkles(){
+    const count = 10;
+    for(let i=0;i<count;i++){
+      const s = document.createElement('span');
+      s.className = 'sparkle';
+      const angle = (Math.PI*2*i)/count + Math.random()*0.4;
+      const dist = 60 + Math.random()*40;
+      s.style.setProperty('--dx', (Math.cos(angle)*dist)+'px');
+      s.style.setProperty('--dy', (Math.sin(angle)*dist)+'px');
+      s.style.left = (lockWrap.offsetLeft + lockWrap.offsetWidth/2) + 'px';
+      s.style.top = (lockWrap.offsetTop + lockWrap.offsetHeight/2) + 'px';
+      panel.appendChild(s);
+      s.addEventListener('animationend', ()=> s.remove());
+    }
+  }
+ 
+  function render(){
+    const pw = input.value;
+    const a = analyze(pw);
+    const tier = tierFor(a.score, a.length);
+ 
+    // tumblers
+    tumblerEls.forEach((el, i) => {
+      el.classList.toggle('set', i < tier.tumblers);
+    });
+ 
+    // lock + glow
+    const isFortress = tier.name === 'FORTRESS';
+    lockWrap.classList.toggle('locked', isFortress);
+    if(isFortress && prevTierName !== 'FORTRESS'){
+      panel.classList.add('glow');
+      spawnSparkles();
+      clearTimeout(glowTimeout);
+      glowTimeout = setTimeout(()=> panel.classList.remove('glow'), 1200);
+    } else if(!isFortress){
+      panel.classList.remove('glow');
+    }
+ 
+    // tier label
+    if(tierName.textContent !== tier.name){
+      tierName.textContent = tier.name;
+      tierName.style.color = tier.color || 'var(--text-muted)';
+      tierName.classList.remove('pop');
+      void tierName.offsetWidth;
+      tierName.classList.add('pop');
+    }
+    tierScore.textContent = a.length===0 ? 'Start typing to begin' : ('Score '+a.score+' / 100');
+ 
+    // suggestion
+    const newSuggestion = getSuggestion(a, tier.name);
+    if(suggestion.textContent !== newSuggestion){
+      suggestion.style.opacity = 0;
+      setTimeout(()=>{ suggestion.textContent = newSuggestion; suggestion.style.opacity = 1; }, 120);
+    }
+ 
+    // checklist
+    const states = {
+      length: a.length >= 12,
+      upper: a.hasUpper,
+      lower: a.hasLower,
+      digit: a.hasDigit,
+      symbol: a.hasSymbol,
+      patterns: a.length > 0 && a.noPatterns
+    };
+    checkItems.forEach(li => {
+      const key = li.getAttribute('data-key');
+      const met = !!states[key];
+      li.classList.toggle('met', met);
+      li.querySelector('.check-icon').textContent = met ? '✓' : '·';
+    });
+ 
+    // crack time
+    const newCrack = formatCrackTime(a.length, a.charsetSize);
+    if(crackValue.textContent !== newCrack){
+      crackValue.textContent = newCrack;
+      crackValue.classList.remove('flash');
+      void crackValue.offsetWidth;
+      crackValue.classList.add('flash');
+    }
+ 
+    prevTierName = tier.name;
+  }
+ 
+  input.addEventListener('input', render);
+ 
+  eyeBtn.addEventListener('click', () => {
+    const showing = input.type === 'text';
+    input.type = showing ? 'password' : 'text';
+    eyeBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    eyeIcon.innerHTML = showing
+      ? '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"></path><circle cx="12" cy="12" r="3"></circle>'
+      : '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a18.5 18.5 0 0 1 4.22-5.06M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+  });
+ 
+  copyBtn.addEventListener('click', async () => {
+    if(!input.value) return;
+    try{
+      await navigator.clipboard.writeText(input.value);
+      copyFeedback.classList.add('show');
+      setTimeout(()=> copyFeedback.classList.remove('show'), 1300);
+    }catch(e){ /* clipboard unavailable, fail silently */ }
+  });
+ 
+  genBtn.addEventListener('click', () => {
+    input.value = generateStrongPassword();
+    input.type = 'text';
+    eyeIcon.innerHTML = '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a18.5 18.5 0 0 1 4.22-5.06M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+    eyeBtn.setAttribute('aria-label', 'Hide password');
+    render();
+    input.focus();
+  });
+ 
+  render();
+})();
+</script>
+</body>
+</html>
+ 
